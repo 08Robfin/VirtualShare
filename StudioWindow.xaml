@@ -1,0 +1,81 @@
+<Window x:Class="SharePrototype.StudioWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration" xmlns:local="clr-namespace:SharePrototype"
+        Title="Virtual Share" Tag="Minimal" Style="{StaticResource {x:Type Window}}" Width="1320" Height="860" MinWidth="1080" MinHeight="720" WindowStartupLocation="CenterScreen" PreviewKeyDown="WindowKeyDown">
+  <Grid Margin="24,20,24,16">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="20"/><RowDefinition Height="320"/><RowDefinition Height="0"/></Grid.RowDefinitions>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+        <Button x:Name="CanvasButton" Click="CanvasMenu" Margin="0,0,0,12"><StackPanel Orientation="Horizontal"><TextBlock x:Name="CanvasLabel" Text="Canvas" VerticalAlignment="Center"/><local:StudioIcon Kind="ChevronDown" Margin="10,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+        <Button x:Name="RetryPreviewButton" Content="Retry preview" Click="RetryPreview" Visibility="Collapsed" Margin="10,0,0,12"/>
+      </StackPanel>
+      <Button x:Name="SettingsButton" Grid.Column="1" Content="Settings" Click="OpenSettings" Margin="0,0,12,12" ToolTip="Appearance, capture, and virtual-screen setup"/>
+      <Button x:Name="ShareButton" Grid.Column="2" Style="{StaticResource Primary}" Click="ToggleSharing" MinWidth="164" Margin="0,0,0,12"><StackPanel Orientation="Horizontal"><TextBlock x:Name="ShareLabel" Text="Start sharing" VerticalAlignment="Center"/><local:StudioIcon x:Name="ShareActionIcon" Kind="ArrowUpRight" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+    </Grid>
+    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="30"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock x:Name="SceneHeading" Text="MY SCENE" FontWeight="Bold" FontSize="13" TextTrimming="CharacterEllipsis"/>
+        <Grid x:Name="PreviewSlot" Grid.Row="1" Background="{DynamicResource Surface}" SizeChanged="PreviewSlotSizeChanged">
+          <Border x:Name="CanvasFrame" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#080A10" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="1">
+            <wfi:WindowsFormsHost x:Name="PreviewHost" Focusable="True" AutomationProperties.Name="Scene canvas. Drag sources to move them; drag corners to resize."/>
+          </Border>
+        </Grid>
+      </Grid>
+    </Border>
+    <Grid x:Name="EditingPanels" Grid.Row="3">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="360"/></Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Card}" Padding="16">
+        <Grid><Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="Scenes" FontWeight="SemiBold"/>
+          <ListBox x:Name="ScenesList" Grid.Row="1" DisplayMemberPath="Name" SelectionChanged="SceneSelected" AutomationProperties.Name="Scenes"/>
+          <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions><Button Padding="8,5" MinHeight="34" Click="NewScene" AutomationProperties.Name="New scene"><StackPanel Orientation="Horizontal"><local:StudioIcon Kind="Plus" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock Text="New" VerticalAlignment="Center"/></StackPanel></Button><Button Grid.Column="2" Content="Rename" Padding="8,5" MinHeight="34" Click="RenameScene"/></Grid>
+        </Grid>
+      </Border>
+      <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16">
+        <Grid><Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="Sources" FontWeight="SemiBold"/>
+          <ListBox x:Name="SourcesList" Grid.Row="1" SelectionChanged="SourceSelected" AutomationProperties.Name="Sources">
+            <ListBox.ItemTemplate><DataTemplate><DockPanel><TextBlock Text="{Binding Detail}" Foreground="{DynamicResource AccentText}" FontSize="11" FontWeight="Bold" DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="12,3,0,0"/><TextBlock Text="{Binding Caption}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="42"/><ColumnDefinition Width="8"/><ColumnDefinition Width="42"/><ColumnDefinition Width="8"/><ColumnDefinition Width="42"/></Grid.ColumnDefinitions>
+            <Button x:Name="AddButton" Click="AddSourceMenu" Padding="12,5" MinHeight="34" AutomationProperties.Name="Add source"><StackPanel Orientation="Horizontal"><local:StudioIcon Kind="Plus" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="Add source" VerticalAlignment="Center"/></StackPanel></Button>
+            <Button Grid.Column="2" Click="MoveSourceUp" Padding="6" MinHeight="34" ToolTip="Bring forward" AutomationProperties.Name="Bring source forward"><local:StudioIcon Kind="ArrowUp"/></Button>
+            <Button Grid.Column="4" Click="MoveSourceDown" Padding="6" MinHeight="34" ToolTip="Send backward" AutomationProperties.Name="Send source backward"><local:StudioIcon Kind="ArrowDown"/></Button>
+            <Button Grid.Column="6" Click="RemoveSource" Padding="6" MinHeight="34" ToolTip="Remove selected source" AutomationProperties.Name="Remove source"><local:StudioIcon Kind="Minus"/></Button>
+          </Grid>
+        </Grid>
+      </Border>
+      <Border Grid.Column="4" Style="{StaticResource Card}" Padding="16">
+        <ScrollViewer x:Name="PropertyScroll" VerticalScrollBarVisibility="Auto">
+          <StackPanel><TextBlock Text="Properties" FontWeight="SemiBold" Margin="0,0,0,12"/>
+            <TextBlock x:Name="InspectorEmpty" Text="Select a source" Style="{StaticResource MutedText}"/>
+            <StackPanel x:Name="Inspector" Visibility="Collapsed">
+              <StackPanel x:Name="TextTools" Visibility="Collapsed">
+                <TextBox x:Name="LayerText" AcceptsReturn="True" MinHeight="52" MaxHeight="90" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" AutomationProperties.Name="Text overlay content" LostKeyboardFocus="ApplyInspector"/>
+                <UniformGrid x:Name="TextColors" Rows="1" Margin="0,8,0,8"/>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <Button Click="PickTextColor" ToolTip="Pick a custom color" MinHeight="34" Padding="8,4" AutomationProperties.Name="Choose text color">
+                    <StackPanel Orientation="Horizontal"><Border x:Name="ColorSample" Width="18" Height="18" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource Line}" Margin="0,0,6,0"/><TextBlock Text="Color" VerticalAlignment="Center"/></StackPanel>
+                  </Button>
+                  <TextBox x:Name="LayerColor" Grid.Column="1" Margin="6,0,8,0" Padding="7,4" ToolTip="Hex color" AutomationProperties.Name="Text color" LostKeyboardFocus="ApplyInspector" KeyDown="InspectorKey"/>
+                  <CheckBox x:Name="TextOutline" Grid.Column="2" Content="Outline" Margin="0" Click="ApplyInspector"/>
+                </Grid>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal"><CheckBox x:Name="LayerVisible" Content="Visible" Click="ApplyInspector"/><CheckBox x:Name="LayerLocked" Content="Lock position" ToolTip="Prevent movement and resizing. The source stays visible." Margin="20,9,0,9" Click="ApplyInspector"/></StackPanel>
+              <TextBox x:Name="LayerName" ToolTip="Source name" AutomationProperties.Name="Source name" LostKeyboardFocus="ApplyInspector" KeyDown="InspectorKey"/>
+              <Grid Margin="0,8,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <StackPanel><TextBlock Text="X" Style="{StaticResource MutedText}" FontSize="11"/><TextBox x:Name="LayerX" Padding="7,6" LostKeyboardFocus="ApplyInspector" KeyDown="InspectorKey" AutomationProperties.Name="Source X position"/></StackPanel>
+                <StackPanel Grid.Column="2"><TextBlock Text="Y" Style="{StaticResource MutedText}" FontSize="11"/><TextBox x:Name="LayerY" Padding="7,6" LostKeyboardFocus="ApplyInspector" KeyDown="InspectorKey" AutomationProperties.Name="Source Y position"/></StackPanel>
+                <StackPanel Grid.Column="4"><TextBlock Text="Width" Style="{StaticResource MutedText}" FontSize="11"/><TextBox x:Name="LayerWidth" Padding="7,6" LostKeyboardFocus="ApplyInspector" KeyDown="InspectorKey" AutomationProperties.Name="Source width"/></StackPanel>
+                <StackPanel Grid.Column="6"><TextBlock Text="Height" Style="{StaticResource MutedText}" FontSize="11"/><TextBox x:Name="LayerHeight" Padding="7,6" LostKeyboardFocus="ApplyInspector" KeyDown="InspectorKey" AutomationProperties.Name="Source height"/></StackPanel>
+              </Grid>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,8"><Button Content="Fit to canvas" Click="FitSource" Padding="10,6" MinHeight="32" Margin="0,0,8,0"/><Button Content="Center" Click="CenterSource" Padding="10,6" MinHeight="32"/></StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+    <TextBlock x:Name="Status" Grid.Row="4" Visibility="Collapsed"/>
+  </Grid>
+</Window>
