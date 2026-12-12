@@ -1,3 +1,5 @@
+<p align="center"><img src="virtual-share-logo.svg" width="112" alt="Virtual Share"></p>
+
 # Virtual Share
 
 Build a scene from multiple monitors, individual windows, a camera, images and text. Virtual Share draws it on one virtual Windows display that you can share in Discord. Your real screens stay available for work or games.
