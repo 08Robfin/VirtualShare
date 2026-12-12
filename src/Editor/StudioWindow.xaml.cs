@@ -672,7 +672,10 @@ public partial class StudioWindow : W.Window
     void OpenSettings(object sender, W.RoutedEventArgs e)
     {
         var dialog = new SetupWindow(settings, true) { Owner = this };
-        if (dialog.ShowDialog() == true) { Save(); Rebuild(); }
+        bool pause = session?.IsSharing == false;
+        if (pause) session?.EnablePreview(false);
+        try { if (dialog.ShowDialog() == true) { Save(); Rebuild(); } }
+        finally { if (pause) UpdatePreviewVisibility(); }
     }
 
     internal async Task CheckRendering(List<string> passed)
@@ -756,6 +759,11 @@ public partial class StudioWindow : W.Window
         await Task.Delay(500);
         Check(!text.Visible && renderer.CheckFrameSignal() == 0, "Only the visibility switch hides text");
         Check(!session!.IsSharing, "Render checks never create a sharing display");
+        renderer.EnablePreview(false);
+        var setup = new SetupWindow(settings, true) { Owner = this };
+        setup.Show();
+        try { setup.CheckSetup(); passed.Add("Setup detects capture libraries and keeps navigation visible"); }
+        finally { setup.Close(); renderer.EnablePreview(true); }
         settings.CloseToTray = true;
         try
         {

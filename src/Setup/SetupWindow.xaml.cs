@@ -17,6 +17,8 @@ public partial class SetupWindow : W.Window
         original = settings; this.editing = editing;
         draft = JsonSerializer.Deserialize<StudioSettings>(JsonSerializer.Serialize(settings))!;
         InitializeComponent();
+        Width = Math.Min(Width, W.SystemParameters.WorkArea.Width - 24);
+        Height = Math.Min(Height, W.SystemParameters.WorkArea.Height - 24);
         foreach (string color in new[] { "#68ACFF", "#8D7BFA", "#E978AC", "#50C8B2", "#E7B455", "#E47765" })
         {
             var button = new UI.Button { Width = 48, Height = 48, Margin = new W.Thickness(0, 0, 10, 8), Background = new Media.SolidColorBrush((Media.Color)Media.ColorConverter.ConvertFromString(color)), Tag = color, Padding = new W.Thickness(0), ToolTip = color };
@@ -56,6 +58,7 @@ public partial class SetupWindow : W.Window
     void SystemThemeChanged(object sender, W.RoutedEventArgs e) { if (initializing) return; draft.Theme = UseSystemTheme.IsChecked == true ? "System" : "Dark"; ApplyAppearance(); }
     void ShowPage()
     {
+        PageScroll.ScrollToTop();
         W.FrameworkElement[] pages = [WelcomePage, AppearancePage, DefaultsPage, DriverPage];
         UI.TextBlock[] steps = [Step0, Step1, Step2, Step3];
         for (int i = 0; i < pages.Length; i++) { pages[i].Visibility = i == page ? W.Visibility.Visible : W.Visibility.Collapsed; steps[i].Foreground = (Media.Brush)FindResource(i == page ? "AccentText" : "Muted"); }
@@ -64,6 +67,17 @@ public partial class SetupWindow : W.Window
         if (page == 3) RefreshDriver();
     }
     void GoBack(object sender, W.RoutedEventArgs e) { if (page > 0 && !installing) { page--; ShowPage(); } }
+    internal void CheckSetup()
+    {
+        for (page = 0; page < 4; page++)
+        {
+            ShowPage();
+            UpdateLayout();
+            if (NextButton.ActualWidth <= 0 || NextButton.TranslatePoint(new W.Point(0, NextButton.ActualHeight), this).Y > ActualHeight)
+                throw new InvalidOperationException("Setup navigation was clipped.");
+        }
+        if (Browse.IsVisible || !EngineStatus.Text.Contains("Found")) throw new InvalidOperationException("Engine not detected.");
+    }
     void GoNext(object sender, W.RoutedEventArgs e)
     {
         if (installing) return;
@@ -95,17 +109,18 @@ public partial class SetupWindow : W.Window
         var state = SetupDependencies.DriverState();
         bool runtimeReady = CaptureRuntimeSetup.IsInstalled();
         bool installed = state != DisplayDriverState.Missing;
-        DriverHeading.Text = installed ? "Your sharing screen is ready" : "One quick setup step";
-        DriverDescription.Text = installed ? "The driver stays installed. Your virtual screen appears only when you start sharing, and is removed when you stop." : "We’ll download the official signed virtual-display driver and let Windows install it.";
-        DriverButton.Content = installed ? "Install capture components" : "Download and install";
-        DriverButton.Visibility = installed && runtimeReady ? W.Visibility.Collapsed : W.Visibility.Visible;
-        if (!runtimeReady) DriverDescription.Text = "Setup will also install the Microsoft runtime used by the capture engine.";
-        if (EngineSetup.Find(draft.EnginePath) is null)
-        {
-            DriverButton.Visibility = W.Visibility.Visible;
-            DriverButton.Content = "Download and install";
-            DriverDescription.Text = "Setup downloads the official OBS archive (184 MB) and extracts capture libraries locally. You can also locate OBS Studio 32.0.1.";
-        }
+        string? engine = EngineSetup.Find(draft.EnginePath);
+        EngineStatus.Text = engine is null ? "OBS capture libraries · Download needed" : "OBS capture libraries · Found 32.0.1";
+        EngineDetail.Text = engine is null ? "Setup downloads the official OBS archive (184 MB). You can also choose a trusted OBS 32.0.1 folder." : $"Captures and combines your sources. OBS can stay closed.\n{engine}";
+        DisplayStatus.Text = "Virtual Display Driver · " + (installed ? "Installed" : "Needed for sharing");
+        RuntimeStatus.Text = "Microsoft Visual C++ · " + (runtimeReady ? "Installed" : "Download needed");
+        bool ready = installed && runtimeReady && engine is not null;
+        DriverHeading.Text = ready ? "Ready to share" : "Finish setup";
+        DriverDescription.Text = ready ? "Everything is installed. You can continue." : "Choose Download and install, then approve any Windows prompts.";
+        DriverButton.Content = "Download and install";
+        DriverButton.Visibility = ready ? W.Visibility.Collapsed : W.Visibility.Visible;
+        Browse.Visibility = engine is null ? W.Visibility.Visible : W.Visibility.Collapsed;
+        NextButton.IsEnabled = ready || editing;
     }
     async void SetupDriver(object sender, W.RoutedEventArgs e)
     {
@@ -114,7 +129,7 @@ public partial class SetupWindow : W.Window
         DriverProgress.Visibility = W.Visibility.Visible;
         try
         {
-            var progress = new Progress<SetupProgress>(value => { DriverDescription.Text = value.Message; DriverProgress.IsIndeterminate = value.Percent is null; if (value.Percent is double percent) DriverProgress.Value = percent; });
+            var progress = new Progress<SetupProgress>(value => { if (!installing) return; DriverDescription.Text = value.Message; DriverProgress.IsIndeterminate = value.Percent is null; if (value.Percent is double percent) DriverProgress.Value = percent; });
             if (EngineSetup.Find(draft.EnginePath) is null)
                 await EngineSetup.Download(progress, cancellation.Token);
             await SetupDependencies.EnsureDriverAsync(progress, cancellation.Token);

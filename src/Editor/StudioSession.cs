@@ -127,7 +127,7 @@ internal sealed class StudioSession : IDisposable
     {
         if (enabled && !previewEnabled) engine?.ResizePreview(surface.ClientSize);
         previewEnabled = enabled;
-        engine?.EnablePreview(enabled);
+        engine?.EnablePreview(enabled && (!busy || IsSharing));
     }
     internal IReadOnlyList<ObsGpuEngine.SourceOption> GetOptions(LayerKind kind)
     {
@@ -143,6 +143,11 @@ internal sealed class StudioSession : IDisposable
         busy = true; operation = new(); var cancellation = operation.Token;
         try
         {
+            // UAC switches desktops. Drop the preview and detach the OBS
+            // scene before Windows invalidates desktop duplication handles.
+            engine!.EnablePreview(false);
+            await Task.Delay(250, cancellation);
+            Program.Log("Capture paused before display approval.");
             deviceLease = await DisplayDeviceLease.BeginAsync(cancellation);
             var readyTimer = Stopwatch.StartNew();
             while (Native.VirtualMonitors().Count == 0 && readyTimer.Elapsed.TotalSeconds < 6) await Task.Delay(150, cancellation);
@@ -159,6 +164,7 @@ internal sealed class StudioSession : IDisposable
             }
             cancellation.ThrowIfCancellationRequested();
             if (display is null) throw new InvalidOperationException("Windows did not connect the virtual screen. Try setup again in Settings.");
+            await Task.Delay(250, cancellation);
             output = new StudioOutput(display.Bounds); output.Show(); output.Place(display.Bounds);
             outputDisplay = engine!.AttachOutput(output.Handle, display.Bounds.Size);
             engine.EnablePreview(previewEnabled);
@@ -180,6 +186,8 @@ internal sealed class StudioSession : IDisposable
     {
         operation?.Cancel(); operation?.Dispose(); operation = null;
         Exception? cleanupError = null;
+        if (deviceLease is not null)
+            try { engine?.EnablePreview(false); } catch (Exception error) { Program.Log(error.ToString()); }
         try { if (outputDisplay != IntPtr.Zero) engine?.DetachOutput(outputDisplay); }
         catch (Exception error) { cleanupError = error; }
         outputDisplay = IntPtr.Zero;
