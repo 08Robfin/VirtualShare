@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Product>Virtual Share</Product>
-    <Version>0.1.0-beta.1</Version>
+    <ApplicationIcon>assets/share.ico</ApplicationIcon><Product>Virtual Share</Product>
+    <Version>0.1.0</Version>
     <PackageLicenseExpression>GPL-2.0-or-later</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/08Robfin/VirtualShare</RepositoryUrl>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>

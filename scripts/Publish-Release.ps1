@@ -1,7 +1,7 @@
 param([string]$RuntimeVersion = '9.0.23')
 $ErrorActionPreference = 'Stop'
-$output = Join-Path $PSScriptRoot 'dist\release'
-$project = Join-Path $PSScriptRoot 'SharePrototype.csproj'
+$output = Join-Path (Split-Path $PSScriptRoot) 'dist\release'
+$project = Join-Path (Split-Path $PSScriptRoot) 'SharePrototype.csproj'
 dotnet publish $project -c Release -r win-x64 --self-contained true -o $output `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:EnableCompressionInSingleFile=true "-p:RuntimeFrameworkVersion=$RuntimeVersion"

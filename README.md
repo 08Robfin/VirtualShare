@@ -1,7 +1,7 @@
 <p align="center"><img src="virtual-share-logo.svg" width="96" alt=""></p>
 <h1 align="center">Virtual Share</h1>
 <p align="center">Combine windows, displays and a camera into one screen for Discord.</p>
-<p align="center"><a href="https://github.com/08Robfin/VirtualShare/releases/tag/v0.1.0-beta.1">Download for Windows</a> · <a href="#first-run">Setup</a> · <a href="#share-a-scene">How to share</a> · <a href="https://github.com/08Robfin/VirtualShare/issues">Report a bug</a></p>
+<p align="center"><a href="https://github.com/08Robfin/VirtualShare/releases/tag/v0.1.0">Download 0.1.0 for Windows</a> · <a href="#first-run">Setup</a> · <a href="#share-a-scene">How to share</a> · <a href="https://github.com/08Robfin/VirtualShare/issues">Report a bug</a></p>
 
 ![Illustration of the Virtual Share editor with a code window and a website side by side](assets/many-screens.svg)
 
@@ -9,22 +9,12 @@ I built Virtual Share because I wanted to show two monitors in one Discord strea
 
 ## First run
 
-1. Install [OBS Studio 32.0.1 for Windows x64](https://github.com/obsproject/obs-studio/releases/tag/32.0.1). Beta 1 uses its capture libraries. OBS itself can stay closed.
-2. [Download VirtualShare-win-x64.exe](https://github.com/08Robfin/VirtualShare/releases/download/v0.1.0-beta.1/VirtualShare-win-x64.exe) and run it. The unsigned Windows x64 beta includes .NET.
-3. Pick a theme, accent color and frame rate. Try 30 FPS if you’re playing a demanding game.
-4. Choose **Download and install** to set up the virtual display driver. Windows asks for administrator approval. You can revisit this step in **Settings**.
+1. [Download VirtualShare-win-x64.exe](https://github.com/08Robfin/VirtualShare/releases/download/v0.1.0/VirtualShare-win-x64.exe) and run it on Windows x64. The unsigned app includes .NET.
+2. Choose a theme, accent color and frame rate. Try 30 FPS if you’re playing a demanding game.
+3. Choose **Download and install**. Setup reuses OBS Studio 32.0.1 if available. Otherwise it downloads the official 184 MB archive, checks its SHA-256 digest and extracts the capture libraries locally. You don’t need to install or open OBS.
+4. Approve the Windows prompts for the virtual display driver and any missing Microsoft Visual C++ runtime. You can revisit setup in **Settings**.
 
-<details>
-<summary>Installed OBS on another drive?</summary>
-
-For beta 1, open PowerShell in the folder containing Virtual Share. Point it at the OBS folder containing `bin`, `data` and `obs-plugins`.
-
-```powershell
-$env:VIRTUAL_SHARE_OBS_ROOT = 'D:\Apps\obs-studio'
-.\VirtualShare-win-x64.exe
-```
-
-</details>
+**Already have a portable copy?** Choose **Locate OBS…** and select a trusted OBS Studio 32.0.1 x64 folder containing `bin`, `data` and `obs-plugins`. Restart after switching libraries.
 
 ## Share a scene
 
@@ -48,12 +38,18 @@ $env:VIRTUAL_SHARE_OBS_ROOT = 'D:\Apps\obs-studio'
 
 ## Running in the background
 
-In beta 1, enable **Keep sharing in the tray** and close the editor with **X**. Minimize uses the taskbar. Right-click the tray icon to stop sharing or quit.
+With **Send Close and Minimize to the system tray** enabled, both buttons hide the editor. Sharing continues. Double-click the purple tray icon to restore the editor or right-click it to **Stop sharing** or **Quit**. Quitting fully removes the virtual screen and leaves the driver installed.
 
-Beta 1 has a known Direct3D 11 crash. If the editor disappears, check the tray and Task Manager before reopening. Verify that the extra monitor is gone in Windows Display Settings. Logs under `%LOCALAPPDATA%\VirtualShare` may contain window titles and paths, so review them before posting.
+## Troubleshooting
+
+- **No preview?** Check the capture components in Settings and try **Retry preview**.
+- **Missing tray icon?** Expand the hidden icons next to the Windows clock. If the process exited unexpectedly, check Windows Display Settings to verify the extra monitor disappeared.
+- **Reporting a crash?** Include your GPU, source types and steps to reproduce. Check logs in `%LOCALAPPDATA%\VirtualShare` for private file paths and window titles before posting.
 
 ## Development
 
 Build with the .NET 9 SDK on Windows using `dotnet run --project SharePrototype.csproj`. See the [packaging guide](docs/PACKAGING.md) for release builds.
 
 [GPL-2.0-or-later](LICENSE) · [Third-party notices](docs/THIRD-PARTY-NOTICES.md) · Independent project, unaffiliated with Discord or OBS Studio.
+
+

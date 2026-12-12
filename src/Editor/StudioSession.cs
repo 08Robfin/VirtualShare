@@ -69,6 +69,22 @@ internal sealed class StudioSession : IDisposable
     internal int FrameCount => engine?.FrameCount ?? 0;
     internal double CheckFrameSignal() => engine?.CheckFrameSignal() ?? 0;
     internal uint TextTextureWidth(SceneLayer layer) => engine?.TextTextureWidth(layer) ?? 0;
+    internal async Task CheckHiddenOutput(Action hide, Action restore)
+    {
+        if (engine is null || IsSharing) throw new InvalidOperationException("Expected an isolated editor.");
+        using var target = new System.Windows.Forms.Form { ClientSize = new Size(960,540), ShowInTaskbar = false };
+        var handle = engine.AttachOutput(target.Handle, target.ClientSize);
+        try
+        {
+            hide();
+            await Task.Delay(200);
+            int start = FrameCount;
+            await Task.Delay(450);
+            if (FrameCount <= start || CheckFrameSignal() <= 0)
+                throw new InvalidOperationException("Output stopped with the editor hidden.");
+        }
+        finally { engine.DetachOutput(handle); restore(); }
+    }
     internal double RenderMilliseconds => engine?.RenderMilliseconds ?? 0;
     internal uint MissedFrames => engine?.MissedFrames ?? 0;
     internal string OutputName => outputId?.Replace(@"\\.\", "") ?? "";
@@ -106,8 +122,13 @@ internal sealed class StudioSession : IDisposable
     internal void Update(SceneLayer layer, bool interactive = false) { engine?.UpdateLayer(layer, interactive); engine?.SelectLayer(layer); }
     internal void Select(SceneLayer? layer) => engine?.SelectLayer(layer);
     internal LayerRectangle ContentBounds(SceneLayer layer) => engine?.ContentBounds(layer) ?? LayerRectangle.From(layer);
-    internal void ResizePreview() => engine?.ResizePreview(surface.ClientSize);
-    internal void EnablePreview(bool enabled) { previewEnabled = enabled; engine?.EnablePreview(enabled); }
+    internal void ResizePreview() { if (previewEnabled) engine?.ResizePreview(surface.ClientSize); }
+    internal void EnablePreview(bool enabled)
+    {
+        if (enabled && !previewEnabled) engine?.ResizePreview(surface.ClientSize);
+        previewEnabled = enabled;
+        engine?.EnablePreview(enabled);
+    }
     internal IReadOnlyList<ObsGpuEngine.SourceOption> GetOptions(LayerKind kind)
     {
         if (engine is null) Rebuild(Scene);

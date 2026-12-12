@@ -8,7 +8,7 @@ param(
 # This is an explicit, future packaging command. It is never run by the editor.
 # No packaging commands have been executed during source-only development.
 $ErrorActionPreference = 'Stop'
-$projectRoot = $PSScriptRoot
+$projectRoot = Split-Path $PSScriptRoot
 if (-not $Destination) { $Destination = Join-Path $projectRoot ('dist\VirtualShare-' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 $destinationPath = [IO.Path]::GetFullPath($Destination)
 $workspacePath = [IO.Path]::GetFullPath($projectRoot).TrimEnd('\') + '\'
@@ -69,16 +69,17 @@ if (-not $SkipDownloads) {
 
 $licenses = Join-Path $destinationPath 'licenses'
 New-Item -ItemType Directory -Force -Path $licenses | Out-Null
-Copy-Item -LiteralPath (Join-Path $projectRoot 'THIRD-PARTY-NOTICES.md') -Destination $licenses
+Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/THIRD-PARTY-NOTICES.md') -Destination $licenses
 if (Test-Path -LiteralPath (Join-Path $projectRoot 'driver\LICENSE.txt')) { Copy-Item -LiteralPath (Join-Path $projectRoot 'driver\LICENSE.txt') -Destination (Join-Path $licenses 'VirtualDisplayDriver-MIT.txt') }
 if (-not $SkipDownloads) {
     Invoke-WebRequest 'https://raw.githubusercontent.com/obsproject/obs-studio/32.0.1/COPYING' -OutFile (Join-Path $licenses 'OBS-COPYING.txt')
     Invoke-WebRequest 'https://github.com/obsproject/obs-studio/archive/refs/tags/32.0.1.zip' -OutFile (Join-Path $licenses 'OBS-32.0.1-source.zip')
 }
 $sourceFiles = Get-ChildItem -LiteralPath $projectRoot -File | Where-Object { $_.Extension -in @('.cs','.csproj','.xaml','.manifest','.ps1','.md') -or $_.Name -eq '.gitignore' }
-Compress-Archive -LiteralPath $sourceFiles.FullName -DestinationPath (Join-Path $licenses 'VirtualShare-source.zip')
-Copy-Item -LiteralPath (Join-Path $projectRoot 'PACKAGING.md') -Destination $destinationPath
+Compress-Archive -LiteralPath ($sourceFiles.FullName + @("src","assets","scripts","docs","licenses","LICENSE").ForEach({Join-Path $projectRoot $_})) -DestinationPath (Join-Path $licenses 'VirtualShare-source.zip')
+Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/PACKAGING.md') -Destination $destinationPath
 [pscustomobject]@{ App='Virtual Share'; Engine='OBS 32.0.1'; Architecture='x64'; SelfContained=(-not $FrameworkDependent); Driver='26.12.3'; BuiltAt=[DateTimeOffset]::Now; SourceIncluded=$true } |
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $destinationPath 'package-info.json') -Encoding utf8
 Write-Output "Prepared development package: $destinationPath"
 Write-Output 'Validate it on a clean Windows machine before distributing it. See PACKAGING.md for the third-party source/license review still required for public release.'
+

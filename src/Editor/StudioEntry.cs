@@ -7,7 +7,7 @@ internal static class StudioEntry
     static System.Windows.Application CreateApplication()
     {
         var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-        application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/SharePrototype;component/StudioStyles.xaml", UriKind.Relative) });
+        application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("/SharePrototype;component/src/Editor/StudioStyles.xaml", UriKind.Relative) });
         return application;
     }
     internal static int Run()

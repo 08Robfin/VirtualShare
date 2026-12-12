@@ -43,7 +43,7 @@
             <TextBlock Text="Ready your way." Style="{StaticResource Heading}" Margin="0,0,0,10"/>
             <TextBlock Text="Good defaults, with room to adjust." Style="{StaticResource MutedText}" Margin="0,0,0,28"/>
             <Border Style="{StaticResource Card}" Margin="0,0,0,16"><StackPanel><TextBlock Text="Frame rate" FontSize="17" FontWeight="Bold"/><RadioButton x:Name="Fps60" Content="60 FPS — smooth motion" GroupName="Fps"/><RadioButton x:Name="Fps30" Content="30 FPS — lighter on your GPU" GroupName="Fps"/></StackPanel></Border>
-            <Border Style="{StaticResource Card}" Margin="0,0,0,16"><StackPanel><CheckBox x:Name="CaptureCursor" Content="Show the mouse pointer in captured screens"/><CheckBox x:Name="CloseToTray" Content="Keep sharing in the tray when I close the editor"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16"><StackPanel><CheckBox x:Name="CaptureCursor" Content="Show the mouse pointer in captured screens"/><CheckBox x:Name="CloseToTray" Content="Send Close and Minimize to the system tray"/></StackPanel></Border>
             <TextBlock Text="Resolution is chosen automatically. Sound comes directly from Discord’s system-audio sharing." Style="{StaticResource MutedText}"/>
           </StackPanel>
           <StackPanel x:Name="DriverPage" Visibility="Collapsed">
@@ -53,7 +53,10 @@
               <TextBlock x:Name="DriverHeading" Text="Checking this PC…" FontWeight="Bold" FontSize="18" Margin="0,0,0,10"/>
               <TextBlock x:Name="DriverDescription" Style="{StaticResource MutedText}" Margin="0,0,0,18"/>
               <ProgressBar x:Name="DriverProgress" Height="5" Minimum="0" Maximum="100" Visibility="Collapsed" Foreground="{DynamicResource Accent}" Margin="0,0,0,16"/>
-              <Button x:Name="DriverButton" Content="Download and install" Style="{StaticResource Primary}" HorizontalAlignment="Left" Click="SetupDriver"/>
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="DriverButton" Content="Download and install" Style="{StaticResource Primary}" Click="SetupDriver"/>
+                <Button x:Name="Browse" Content="Locate OBS…" Margin="8,0,0,0" Click="LocateEngine"/>
+              </StackPanel>
             </StackPanel></Border>
             <TextBlock Text="Windows asks for approval during installation and when you start a sharing session. This lets Stop remove the screen completely, without another approval prompt." Style="{StaticResource MutedText}" Margin="0,0,0,16"/>
             <TextBlock Text="You can also set this up later in Settings and explore the editor now." Style="{StaticResource MutedText}" FontSize="12"/>
@@ -68,3 +71,4 @@
     </Grid>
   </Grid>
 </Window>
+

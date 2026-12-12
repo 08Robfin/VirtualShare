@@ -112,11 +112,8 @@ internal sealed partial class ObsGpuEngine : IDisposable
 
     static string LoadLibraries()
     {
-        string? configured = Environment.GetEnvironmentVariable("VIRTUAL_SHARE_OBS_ROOT");
-        string bundled = Path.Combine(AppContext.BaseDirectory, "engine");
-        string root = !string.IsNullOrWhiteSpace(configured) ? Path.GetFullPath(configured)
-            : File.Exists(Path.Combine(bundled, "bin", "64bit", "obs.dll")) ? bundled
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "obs-studio");
+        string root = EngineSetup.Find(StudioStorage.Load().EnginePath)
+            ?? throw new InvalidOperationException("Open Settings to download the capture libraries or locate OBS Studio 32.0.1.");
         string bin = Path.Combine(root, "bin", "64bit");
         string plugin = Path.Combine(root, "obs-plugins", "64bit", "win-capture.dll");
         if (!File.Exists(Path.Combine(bin, "obs.dll")) || !File.Exists(plugin))

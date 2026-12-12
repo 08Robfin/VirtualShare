@@ -77,8 +77,18 @@ public partial class SetupWindow : W.Window
         original.Fps = Fps30.IsChecked == true ? 30 : 60;
         original.CaptureCursor = CaptureCursor.IsChecked == true; original.CloseToTray = CloseToTray.IsChecked == true;
         original.OnboardingComplete = true;
+        original.EnginePath = draft.EnginePath;
         try { StudioStorage.Save(original); committed = true; StudioTheme.Apply(original); DialogResult = true; }
         catch (Exception error) { DriverDescription.Text = "Could not save settings: " + error.Message; page = 3; ShowPage(); }
+    }
+    void LocateEngine(object sender, W.RoutedEventArgs e)
+    {
+        var picker = new Microsoft.Win32.OpenFolderDialog { Title = "Select a trusted OBS Studio 32.0.1 x64 folder containing bin, data and obs-plugins" };
+        if (picker.ShowDialog(this) != true) return;
+        if (!EngineSetup.Valid(picker.FolderName)) { DriverDescription.Text = "Choose the OBS Studio 32.0.1 installation folder or download the libraries."; return; }
+        draft.EnginePath = picker.FolderName;
+        RefreshDriver();
+        if (editing) DriverDescription.Text += " Restart after saving to switch libraries.";
     }
     void RefreshDriver()
     {
@@ -90,20 +100,28 @@ public partial class SetupWindow : W.Window
         DriverButton.Content = installed ? "Install capture components" : "Download and install";
         DriverButton.Visibility = installed && runtimeReady ? W.Visibility.Collapsed : W.Visibility.Visible;
         if (!runtimeReady) DriverDescription.Text = "Setup will also install the Microsoft runtime used by the capture engine.";
+        if (EngineSetup.Find(draft.EnginePath) is null)
+        {
+            DriverButton.Visibility = W.Visibility.Visible;
+            DriverButton.Content = "Download and install";
+            DriverDescription.Text = "Setup downloads the official OBS archive (184 MB) and extracts capture libraries locally. You can also locate OBS Studio 32.0.1.";
+        }
     }
     async void SetupDriver(object sender, W.RoutedEventArgs e)
     {
         if (installing) return;
-        installing = true; DriverButton.IsEnabled = BackButton.IsEnabled = NextButton.IsEnabled = SkipButton.IsEnabled = false;
+        installing = true; Browse.IsEnabled = DriverButton.IsEnabled = BackButton.IsEnabled = NextButton.IsEnabled = SkipButton.IsEnabled = false;
         DriverProgress.Visibility = W.Visibility.Visible;
         try
         {
             var progress = new Progress<SetupProgress>(value => { DriverDescription.Text = value.Message; DriverProgress.IsIndeterminate = value.Percent is null; if (value.Percent is double percent) DriverProgress.Value = percent; });
+            if (EngineSetup.Find(draft.EnginePath) is null)
+                await EngineSetup.Download(progress, cancellation.Token);
             await SetupDependencies.EnsureDriverAsync(progress, cancellation.Token);
             RefreshDriver();
         }
         catch (OperationCanceledException) { DriverDescription.Text = "Setup canceled. You can try again when you’re ready."; }
         catch (Exception error) { DriverDescription.Text = error.Message; DriverButton.Content = "Try again"; }
-        finally { installing = false; DriverButton.IsEnabled = BackButton.IsEnabled = NextButton.IsEnabled = SkipButton.IsEnabled = true; DriverProgress.Visibility = W.Visibility.Collapsed; }
+        finally { installing = false; Browse.IsEnabled = DriverButton.IsEnabled = BackButton.IsEnabled = NextButton.IsEnabled = SkipButton.IsEnabled = true; DriverProgress.Visibility = W.Visibility.Collapsed; }
     }
 }

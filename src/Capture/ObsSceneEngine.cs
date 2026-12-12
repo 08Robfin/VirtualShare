@@ -245,7 +245,11 @@ internal sealed partial class ObsGpuEngine
     internal void ResizePreview(Size size) { if (display != IntPtr.Zero && size.Width > 0 && size.Height > 0) obs_display_resize(display, (uint)size.Width, (uint)size.Height); }
     internal void EnablePreview(bool enabled)
     {
-        if (previewEnabled != enabled && display != IntPtr.Zero) obs_display_set_enabled(display, enabled);
+        if (previewEnabled != enabled && display != IntPtr.Zero)
+        {
+            obs_display_set_enabled(display, enabled);
+            if (!enabled) { obs_enter_graphics(); obs_leave_graphics(); }
+        }
         previewEnabled = enabled;
         RefreshActivity();
     }
@@ -272,6 +276,9 @@ internal sealed partial class ObsGpuEngine
         if (!auxiliaryDisplays.Remove(output)) return;
         obs_display_set_enabled(output, false);
         obs_display_remove_draw_callback(output, draw, IntPtr.Zero);
+        // Wait for the current presentation to finish before releasing its HWND.
+        obs_enter_graphics();
+        obs_leave_graphics();
         obs_display_destroy(output);
         RefreshActivity();
     }

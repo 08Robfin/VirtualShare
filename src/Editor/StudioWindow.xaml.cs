@@ -47,7 +47,7 @@ public partial class StudioWindow : W.Window
         surface.MouseCaptureChanged += (_, _) => { if (!surface.Capture) EndCanvasDrag(); };
         surface.Resize += (_, _) => session?.ResizePreview();
         surface.KeyDown += SurfaceKeyDown;
-        tray = new Forms.NotifyIcon { Icon = System.Drawing.SystemIcons.Application, Text = "Virtual Share", Visible = true };
+        tray = new Forms.NotifyIcon { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? System.Drawing.SystemIcons.Application, Text = "Virtual Share", Visible = true };
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Open editor", null, (_, _) => Dispatcher.Invoke(OpenEditor));
         menu.Items.Add("Stop sharing", null, (_, _) => Dispatcher.Invoke(StopSharing));
@@ -80,7 +80,12 @@ public partial class StudioWindow : W.Window
             await Dispatcher.InvokeAsync(() => InitializeSession());
         };
         IsVisibleChanged += (_, _) => UpdatePreviewVisibility();
-        StateChanged += (_, _) => UpdatePreviewVisibility();
+        StateChanged += (_, _) =>
+        {
+            UpdatePreviewVisibility();
+            if (settings.CloseToTray && WindowState == W.WindowState.Minimized)
+                Dispatcher.InvokeAsync(() => { if (IsVisible && WindowState == W.WindowState.Minimized) Hide(); });
+        };
         SystemEvents.UserPreferenceChanged += SystemPreferenceChanged;
         SystemEvents.DisplaySettingsChanged += DisplaySettingsChanged;
         Closing += OnClosing;
@@ -139,7 +144,7 @@ public partial class StudioWindow : W.Window
     void OnClosing(object? sender, CancelEventArgs e)
     {
         EndCanvasDrag();
-        if (!quitting && settings.CloseToTray) { e.Cancel = true; Hide(); Save(); return; }
+        if (!quitting && settings.CloseToTray) { e.Cancel = true; session?.EnablePreview(false); Hide(); Save(); return; }
         // A tray session can keep sharing. A full Quit must remove its screen.
         try { session?.Stop(); }
         catch (Exception error)
@@ -751,5 +756,24 @@ public partial class StudioWindow : W.Window
         await Task.Delay(500);
         Check(!text.Visible && renderer.CheckFrameSignal() == 0, "Only the visibility switch hides text");
         Check(!session!.IsSharing, "Render checks never create a sharing display");
+        settings.CloseToTray = true;
+        try
+        {
+            LayerVisible.IsChecked = true; ApplyInspector(LayerVisible, new W.RoutedEventArgs());
+            await renderer.CheckHiddenOutput(Close, OpenEditor);
+            Check(IsVisible && !renderer.IsSharing, "Second GPU target continues drawing in tray and detaches on restore");
+            for (int i = 0; i < 3; i++)
+            {
+                WindowState = W.WindowState.Minimized;
+                await Task.Delay(200);
+                Check(!IsVisible && tray.Visible, "Minimize hides the editor in the tray");
+                OpenEditor();
+                int frames = renderer.FrameCount;
+                await Task.Delay(350);
+                Check(IsVisible && WindowState == W.WindowState.Normal && renderer.FrameCount > frames, "Restore resumes GPU preview");
+            }
+        }
+        finally { settings.CloseToTray = false; }
     }
 }
+

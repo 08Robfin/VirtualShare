@@ -10,4 +10,5 @@ Virtual Share's capture integration uses libobs and selected OBS Studio plugins 
 
 The native OBS dependency folder can contain additional libraries with their own licenses. The packaging script prepares an internal development build; completing the matching dependency source and license inventory is required before public redistribution. See PACKAGING.md.
 
-The GitHub beta EXE includes .NET. Its [runtime license](licenses/dotnet-LICENSE.txt), [Windows Desktop license](licenses/WindowsDesktop-LICENSE.txt) and [third-party notices](licenses/dotnet-NOTICES.txt) are included in this repository. OBS, the driver and the Visual C++ installer are separate downloads.
+The GitHub EXE includes .NET. Its [runtime license](../licenses/dotnet-LICENSE.txt), [Windows Desktop license](../licenses/WindowsDesktop-LICENSE.txt) and [third-party notices](../licenses/dotnet-NOTICES.txt) are included in this repository. OBS, the driver and the Visual C++ installer are separate downloads.
+

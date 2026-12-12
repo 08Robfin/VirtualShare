@@ -37,6 +37,7 @@ internal sealed class StudioSettings
     public bool CloseToTray { get; set; } = true;
     public bool CaptureCursor { get; set; } = true;
     public bool OnboardingComplete { get; set; }
+    public string? EnginePath { get; set; }
     public List<StudioScene> Scenes { get; set; } = [new()];
     public int SelectedScene { get; set; }
 }
