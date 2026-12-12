@@ -3,7 +3,7 @@
 <p align="center">Combine windows, displays and a camera into one screen for Discord.</p>
 <p align="center"><a href="https://github.com/08Robfin/VirtualShare/releases/tag/v0.1.0-beta.1">Download for Windows</a> · <a href="#first-run">Setup</a> · <a href="#share-a-scene">How to share</a> · <a href="https://github.com/08Robfin/VirtualShare/issues">Report a bug</a></p>
 
-![Illustration of the Virtual Share editor with a code window and a website side by side](assets/scene.svg)
+![Illustration of the Virtual Share editor with a code window and a website side by side](assets/many-screens.svg)
 
 I built Virtual Share because I wanted to show two monitors in one Discord stream. You can also pick individual windows, put your camera in a corner, or add a title. Discord sees the finished scene as one extra monitor.
 
